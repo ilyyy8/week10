@@ -1,0 +1,14 @@
+from pathlib import Path
+import html
+p=Path(__file__).resolve().parents[1]
+ids=['FM01','FM02','FM03','FM06','FM07','FM08','FM09']
+slides=[]
+for id in ids:
+ s=(p/'wiki'/f'{id}.md').read_text(); title=s.splitlines()[0][2:]; parts=s.split('## ')
+ blocks=''.join('<article><h3>'+html.escape(x.splitlines()[0])+'</h3><p>'+html.escape(x.splitlines()[1])+'</p></article>' for x in parts[1:])
+ slides.append(f'<section><small>{id} / 財務管理入門</small><h2>{title}</h2>{blocks}<footer>來源：<a href="wiki/{id}.md">Wiki {id}</a> · {html.escape(s.splitlines()[2].split("，")[1])}</footer></section>')
+intro='<section><small>FINANCIAL MANAGEMENT / 01</small><h1>財務管理入門</h1><p>從貨幣時間價值到企業投資決策</p><article>學習目標：理解現金流、折現、風險與資金成本，並判斷投資是否創造價值。</article></section>'
+end='<section><h2>整合練習：是否購買設備？</h2><article>假設設備成本 100 元，兩年年底各收 60 元，適當折現率為 10%。</article><article>NPV = −100 + 60/1.1 + 60/1.1² = 4.13 元。若為獨立專案且假設成立，接受投資。</article><article>自我檢查：折現率升至 15% 呢？<details><summary>顯示答案</summary>NPV 約 −2.46 元，應拒絕。</details></article><footer><a href="wiki/synthesis.md">整合 Wiki</a> · <a href="wiki/FM08.md">FM08</a></footer></section>'
+style="""*{box-sizing:border-box}body{margin:0;background:#102c2b;color:#eef5ed;font:clamp(16px,2.3vw,25px)/1.5 system-ui,sans-serif}main{max-width:1100px;margin:auto;padding:4vw}section{display:none;min-height:70vh}section.active{display:block}h1{font-size:clamp(38px,7vw,82px);line-height:1.15}h2{font-size:clamp(28px,4vw,52px);margin:12px 0}small,footer{color:#a8d4bd;font-size:.7em}article{background:#204441;border-left:4px solid #b8d9a6;padding:12px 20px;margin:12px 0;border-radius:8px}h3,p{margin:5px 0}h3{color:#c7e6b6;font-size:.8em}a{color:#c7e6b6}nav{display:flex;gap:15px;align-items:center;justify-content:center;padding:16px;position:sticky;bottom:0;background:#102c2b}button{padding:10px 20px;border:0;border-radius:8px;font:inherit;cursor:pointer}@media print{section{display:block!important;page-break-after:always}nav{display:none}}"""
+js="""let i=0;const s=[...document.querySelectorAll('section')];function show(n){i=Math.max(0,Math.min(s.length-1,n));s.forEach((e,j)=>e.classList.toggle('active',i===j));document.getElementById('count').textContent=(i+1)+' / '+s.length;document.getElementById('prev').disabled=i===0;document.getElementById('next').disabled=i===s.length-1;window.scrollTo(0,0)}document.getElementById('prev').onclick=()=>show(i-1);document.getElementById('next').onclick=()=>show(i+1);document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')show(i+1);if(e.key==='ArrowLeft')show(i-1)});show(0);"""
+(p/'index.html').write_text('<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>財務管理入門</title><style>'+style+'</style><body><main>'+intro+''.join(slides)+end+'</main><nav><button id="prev">上一頁</button><span id="count"></span><button id="next">下一頁</button></nav><script>'+js+'</script></body></html>',encoding='utf-8')
